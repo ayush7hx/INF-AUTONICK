@@ -7,9 +7,10 @@ The name comes from the member's Discord profile display name; if they have
 not set one, the bot falls back to their Discord username. A server nickname
 is not used as the source.
 
-The nickname is truncated to Discord's 32-character limit. Running `/setup`
-enables automatic nickname formatting for members who join after setup.
-Existing members' nicknames are not changed.
+The nickname is truncated to Discord's 32-character limit. Automatic nickname
+formatting is enabled for every server when the bot starts and for any server
+it joins later. It applies to members who join after the bot is present;
+existing members' nicknames are not changed. `/setup` is no longer required.
 
 ## Discord setup
 
@@ -17,7 +18,8 @@ Existing members' nicknames are not changed.
 2. Invite the bot with the **Manage Nicknames** permission and **Use Application
    Commands** permission.
 3. Move the bot's highest role above the members whose nicknames it should set.
-4. Run `/setup` in each server. The user running it needs **Manage Server**.
+The bot automatically enables nickname formatting in each server it is in.
+No `/setup` command is required.
 
 ## Deploy on Render
 
@@ -30,9 +32,9 @@ Deploy this folder as a Render Blueprint. The included `render.yaml` sets:
 Add only one required secret in Render: `TOKEN`, the Discord bot token. Render
 provides `PORT`; no other environment variables or API keys are required.
 
-The settings database is stored in `data/settings.sqlite3`. Render's free
-filesystem is temporary; attach a persistent disk at `/opt/render/project/src/data`
-if per-server setup should survive service restarts and redeploys.
+The settings database is stored in `data/settings.sqlite3`. The bot
+automatically enables each connected server on startup, so the settings do not
+need to survive service restarts or redeploys.
 
 ## Run locally
 

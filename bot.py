@@ -48,6 +48,18 @@ def initialize_database() -> None:
         )
 
 
+def enable_guild(guild_id: int) -> None:
+    with connect_database() as database:
+        database.execute(
+            """
+            INSERT INTO guild_settings (guild_id, enabled)
+            VALUES (?, 1)
+            ON CONFLICT(guild_id) DO UPDATE SET enabled = 1
+            """,
+            (guild_id,),
+        )
+
+
 def monospace_upper(text: str) -> str:
     """Return uppercase text with ASCII letters and digits in monospace Unicode."""
     formatted: list[str] = []
@@ -122,6 +134,22 @@ class NicknameBot(commands.Bot):
 bot = NicknameBot()
 
 
+@bot.event
+async def on_ready() -> None:
+    for guild in bot.guilds:
+        enable_guild(guild.id)
+    log.info(
+        "Automatic nickname setup enabled for %s server(s).",
+        len(bot.guilds),
+    )
+
+
+@bot.event
+async def on_guild_join(guild: discord.Guild) -> None:
+    enable_guild(guild.id)
+    log.info("Automatic nickname setup enabled for server %s.", guild.id)
+
+
 @bot.tree.command(
     name="setup",
     description="Enable automatic monospace nicknames for new members.",
@@ -153,15 +181,7 @@ async def setup_nicknames(interaction: discord.Interaction) -> None:
         )
         return
 
-    with connect_database() as database:
-        database.execute(
-            """
-            INSERT INTO guild_settings (guild_id, enabled)
-            VALUES (?, 1)
-            ON CONFLICT(guild_id) DO UPDATE SET enabled = 1
-            """,
-            (interaction.guild.id,),
-        )
+    enable_guild(interaction.guild.id)
 
     await interaction.response.send_message(
         "Setup complete. I’ll apply the nickname format to new members "
