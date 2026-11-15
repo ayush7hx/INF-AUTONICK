@@ -10,16 +10,16 @@ is not used as the source.
 The nickname is truncated to Discord's 32-character limit. Automatic nickname
 formatting is enabled for every server when the bot starts and for any server
 it joins later. It applies to members who join after the bot is present;
-existing members' nicknames are not changed. `/setup` is no longer required.
+existing members' nicknames are not changed. No command is needed; the bot
+silently enables formatting once per server and then updates joining members.
 
 ## Discord setup
 
 1. In the Discord Developer Portal, enable **Server Members Intent** for the bot.
-2. Invite the bot with the **Manage Nicknames** permission and **Use Application
-   Commands** permission.
+2. Invite the bot with the **Manage Nicknames** permission.
 3. Move the bot's highest role above the members whose nicknames it should set.
 The bot automatically enables nickname formatting in each server it is in.
-No `/setup` command is required.
+There is no setup command to run.
 
 ## Deploy on Render
 

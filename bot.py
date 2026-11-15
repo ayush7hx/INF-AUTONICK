@@ -9,7 +9,6 @@ from typing import Iterator
 
 import discord
 from aiohttp import web
-from discord import app_commands
 from discord.ext import commands
 
 logging.basicConfig(
@@ -52,9 +51,8 @@ def enable_guild(guild_id: int) -> None:
     with connect_database() as database:
         database.execute(
             """
-            INSERT INTO guild_settings (guild_id, enabled)
-            VALUES (?, 1)
-            ON CONFLICT(guild_id) DO UPDATE SET enabled = 1
+            INSERT OR IGNORE INTO guild_settings (guild_id)
+            VALUES (?)
             """,
             (guild_id,),
         )
@@ -139,7 +137,7 @@ async def on_ready() -> None:
     for guild in bot.guilds:
         enable_guild(guild.id)
     log.info(
-        "Automatic nickname setup enabled for %s server(s).",
+        "Automatic nickname formatting active in %s server(s).",
         len(bot.guilds),
     )
 
@@ -147,47 +145,7 @@ async def on_ready() -> None:
 @bot.event
 async def on_guild_join(guild: discord.Guild) -> None:
     enable_guild(guild.id)
-    log.info("Automatic nickname setup enabled for server %s.", guild.id)
-
-
-@bot.tree.command(
-    name="setup",
-    description="Enable automatic monospace nicknames for new members.",
-)
-@app_commands.guild_only()
-@app_commands.default_permissions(manage_guild=True)
-async def setup_nicknames(interaction: discord.Interaction) -> None:
-    if interaction.guild is None:
-        await interaction.response.send_message(
-            "Run this command inside a server.",
-            ephemeral=True,
-        )
-        return
-
-    if not isinstance(interaction.user, discord.Member) or not (
-        interaction.user.guild_permissions.manage_guild
-    ):
-        await interaction.response.send_message(
-            "You need the Manage Server permission to run setup.",
-            ephemeral=True,
-        )
-        return
-
-    bot_member = interaction.guild.me
-    if bot_member is None or not bot_member.guild_permissions.manage_nicknames:
-        await interaction.response.send_message(
-            "Give the bot the Manage Nicknames permission, then run /setup again.",
-            ephemeral=True,
-        )
-        return
-
-    enable_guild(interaction.guild.id)
-
-    await interaction.response.send_message(
-        "Setup complete. I’ll apply the nickname format to new members "
-        "as they join. Existing members’ nicknames will not be changed.",
-        ephemeral=True,
-    )
+    log.info("Automatic nickname formatting enabled for server %s.", guild.id)
 
 
 @bot.event
@@ -215,7 +173,7 @@ async def on_member_join(member: discord.Member) -> None:
     try:
         await member.edit(
             nick=make_member_nickname(member),
-            reason="Automatic nickname configured with /setup",
+            reason="Automatic nickname formatting",
         )
     except discord.Forbidden:
         log.exception(
