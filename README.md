@@ -16,10 +16,24 @@ silently enables formatting once per server and then updates joining members.
 ## Discord setup
 
 1. In the Discord Developer Portal, enable **Server Members Intent** for the bot.
-2. Invite the bot with the **Manage Nicknames** permission.
+2. Invite the bot with **Manage Nicknames** and **Kick Members** permissions.
 3. Move the bot's highest role above the members whose nicknames it should set.
 The bot automatically enables nickname formatting in each server it is in.
 There is no setup command to run.
+
+## Removing members by join date
+
+The bot owner can use `/kick_members_by_join_date` with a date in `YYYY-MM-DD`
+format (for example, `2026-12-15`). The command lists current members whose
+Discord join timestamp falls on that UTC date, then asks for confirmation before
+kicking them. Bot accounts are included; the server owner is excluded because
+Discord does not allow them to be kicked. Members the bot cannot kick because
+of role hierarchy or permissions are reported as failures.
+
+The command requires the **Server Members Intent** to be enabled in the
+Developer Portal, as well as the **Kick Members** permission and a bot role
+above the targeted members. Only the configured bot owner ID in `bot.py` can
+run or confirm the command.
 
 ## Deploy on Render
 
